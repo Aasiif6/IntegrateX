@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IntegrateX - API Integration Platform</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark">IX</span>
+      <div>
+        <div class="brand-name">IntegrateX</div>
+        <div class="brand-sub">API Automation Platform</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="#dashboard" class="nav-link" data-view="dashboard"><span class="nav-ico">&#9638;</span> Dashboard</a>
+      <a href="#integrations" class="nav-link" data-view="integrations"><span class="nav-ico">&#8644;</span> Integrations</a>
+      <a href="#transactions" class="nav-link" data-view="transactions"><span class="nav-ico">&#9776;</span> Transactions</a>
+      <a href="#failures" class="nav-link" data-view="failures"><span class="nav-ico">&#9888;</span> Failures <span class="nav-badge" id="failed-badge" hidden>0</span></a>
+      <a href="#webhooks" class="nav-link" data-view="webhooks"><span class="nav-ico">&#8623;</span> Webhooks</a>
+    </nav>
+
+    <div class="sidebar-foot">Spring Boot &bull; MySQL &bull; REST</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" aria-label="Toggle menu">&#9776;</button>
+      <h1 class="page-title" id="page-title">Dashboard</h1>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" id="btn-refresh">Refresh</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ---------- Dashboard ---------- -->
+      <section class="view" id="view-dashboard">
+        <div class="cards">
+          <div class="card stat">
+            <div class="stat-label">Total Integrations</div>
+            <div class="stat-value" id="stat-total-integrations">-</div>
+          </div>
+          <div class="card stat">
+            <div class="stat-label">Active Integrations</div>
+            <div class="stat-value" id="stat-active-integrations">-</div>
+          </div>
+          <div class="card stat">
+            <div class="stat-label">Total Transactions</div>
+            <div class="stat-value" id="stat-total-transactions">-</div>
+          </div>
+          <div class="card stat stat-ok">
+            <div class="stat-label">Successful</div>
+            <div class="stat-value" id="stat-success">-</div>
+          </div>
+          <div class="card stat stat-bad">
+            <div class="stat-label">Failed</div>
+            <div class="stat-value" id="stat-failed">-</div>
+          </div>
+          <div class="card stat stat-accent">
+            <div class="stat-label">Success Rate</div>
+            <div class="stat-value" id="stat-rate">-</div>
+            <div class="progress"><div class="progress-bar" id="stat-rate-bar"></div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Recent Transaction Activity</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Integration</th><th>Status</th><th>HTTP</th><th>Time</th><th>When</th>
+                </tr>
+              </thead>
+              <tbody id="recent-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Integrations ---------- -->
+      <section class="view" id="view-integrations" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Integrations</h2>
+            <button class="btn btn-primary" id="btn-add-integration">+ Add Integration</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th><th>Method</th><th>Endpoint</th><th>Status</th><th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="integrations-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Transactions ---------- -->
+      <section class="view" id="view-transactions" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Transaction History</h2>
+            <div class="filters">
+              <input type="search" id="tx-search" class="input" placeholder="Search name, error or ID...">
+              <select id="tx-status" class="input">
+                <option value="">All statuses</option>
+                <option value="SUCCESS">SUCCESS</option>
+                <option value="FAILED">FAILED</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Integration</th><th>Status</th><th>HTTP</th><th>Time</th><th>Retries</th><th>When</th><th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tx-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Failures ---------- -->
+      <section class="view" id="view-failures" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Failed Transactions</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Integration</th><th>HTTP</th><th>Error</th><th>Retries</th><th>When</th><th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="failed-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Webhooks ---------- -->
+      <section class="view" id="view-webhooks" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Send Test Webhook</h2>
+          </div>
+          <div class="panel-body">
+            <p class="hint">Posts to <code>/api/webhooks/receive</code>. The JSON must contain <code>eventId</code> and <code>eventType</code>. Sending the same <code>eventId</code> twice is rejected.</p>
+            <textarea id="webhook-payload" class="input code" rows="6" spellcheck="false"></textarea>
+            <div class="row-end">
+              <button class="btn btn-primary" id="btn-send-webhook">Send Webhook</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Received Events</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Event ID</th><th>Type</th><th>Status</th><th>Received</th><th class="col-actions">Payload</th>
+                </tr>
+              </thead>
+              <tbody id="webhook-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ MODAL: add / edit integration ============ -->
+<div class="modal" id="modal-integration" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="integration-modal-title">Add Integration</h3>
+      <button class="icon-btn" data-close aria-label="Close">&times;</button>
+    </div>
+    <form id="integration-form" novalidate>
+      <div class="modal-body">
+        <input type="hidden" id="int-id">
+        <label class="field">
+          <span>Name</span>
+          <input type="text" id="int-name" class="input" maxlength="100" required>
+        </label>
+        <label class="field">
+          <span>Endpoint URL</span>
+          <input type="text" id="int-url" class="input" placeholder="http://localhost:8080/mock-api/payments" required>
+        </label>
+        <label class="field">
+          <span>HTTP Method</span>
+          <select id="int-method" class="input">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <textarea id="int-desc" class="input" rows="3" maxlength="500"></textarea>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="int-active" checked>
+          <span>Active</span>
+        </label>
+        <div class="form-error" id="integration-error" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: execute integration ============ -->
+<div class="modal" id="modal-execute" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box modal-wide">
+    <div class="modal-head">
+      <h3 id="execute-modal-title">Execute Integration</h3>
+      <button class="icon-btn" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="exec-id">
+      <div class="hint" id="exec-meta"></div>
+      <label class="field" id="exec-payload-field">
+        <span>Request payload (JSON)</span>
+        <textarea id="exec-payload" class="input code" rows="6" spellcheck="false"></textarea>
+      </label>
+      <div id="exec-result" hidden></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close>Close</button>
+      <button type="button" class="btn btn-primary" id="btn-run-execute">Execute</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: transaction detail ============ -->
+<div class="modal" id="modal-detail" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box modal-wide">
+    <div class="modal-head">
+      <h3 id="detail-title">Transaction</h3>
+      <button class="icon-btn" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-meta" id="detail-meta"></div>
+      <div class="form-error" id="detail-error" hidden></div>
+      <div class="viewer-grid">
+        <div>
+          <div class="viewer-label">Request</div>
+          <pre class="viewer" id="detail-request"></pre>
+        </div>
+        <div>
+          <div class="viewer-label">Response</div>
+          <pre class="viewer" id="detail-response"></pre>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close>Close</button>
+      <button type="button" class="btn btn-primary" id="btn-detail-retry" hidden>Retry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: payload viewer (webhooks) ============ -->
+<div class="modal" id="modal-payload" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="payload-title">Payload</h3>
+      <button class="icon-btn" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <pre class="viewer" id="payload-body"></pre>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close>Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="js/utils.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/integrations.js"></script>
+<script src="js/transactions.js"></script>
+<script src="js/webhooks.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
